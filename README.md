@@ -22,10 +22,12 @@ npm run dev -- --host 127.0.0.1 --strictPort
 | 位置 | 用途 |
 | --- | --- |
 | [`src/App.tsx`](src/App.tsx) | 页面路由 |
-| [`src/pages/CourseList.tsx`](src/pages/CourseList.tsx) | 搜索、筛选和排序 |
-| [`src/pages/CourseDetail.tsx`](src/pages/CourseDetail.tsx) | 课程详情与试听提示 |
+| [`src/pages/`](src/pages/) | 首页、课程目录（`CourseList.tsx`）、详情（`CourseDetail.tsx`）、购物车、登录、定价与关于页 |
+| [`src/components/`](src/components/) | 导航栏、轮播、课程卡片、空态与基础 UI 组件 |
 | [`src/store/useStore.ts`](src/store/useStore.ts) | 示例课程、登录占位与内存购物车 |
-| [`scripts/serve.mjs`](scripts/serve.mjs) | 构建后的静态服务 |
+| [`src/__tests__/`](src/__tests__/) | 路由、购物车、筛选、弹窗、静态服务与安全边界测试 |
+| [`scripts/serve.mjs`](scripts/serve.mjs) | 构建后的静态服务（`npm start`） |
+| [`Dockerfile`](Dockerfile) | 静态服务容器构建配置 |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | 检查、测试、构建和容器构建，不部署 |
 
 主要依赖是 React、TypeScript、Vite、Tailwind CSS、Zustand 和 React Router，版本以锁文件为准。
@@ -52,3 +54,7 @@ docker run --rm -p 127.0.0.1:3000:3000 chinese-learning-platform
 ## 支持项目
 
 欢迎[赞助支持](https://github.com/sponsors/shengdabai)。
+
+## 许可
+
+本项目采用 [MIT License](LICENSE) 开源许可。
