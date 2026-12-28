@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Star, ArrowRight, Gift, Crown, Zap } from 'lucide-react';
+import {
+  Check,
+  Star,
+  ArrowRight,
+  Gift,
+  Crown,
+  Zap,
+  ExternalLink,
+  PlayCircle,
+  Download,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
+import { SampleLessonModal } from '@/components/SampleLessonModal';
+import { getSampleLesson } from '@/data/sampleLessons';
+import { buildCourseInquiryBrief, useStore } from '@/store/useStore';
 
 interface PlanFeature {
   text: string;
@@ -10,9 +23,9 @@ interface PlanFeature {
 }
 
 interface PricingPlan {
+  id: 'free' | 'business' | 'corporate';
   name: string;
-  price: number;
-  originalPrice?: number;
+  priceDisplay: string;
   period: string;
   description: string;
   icon: React.ReactNode;
@@ -20,114 +33,140 @@ interface PricingPlan {
   bgColor: string;
   borderColor: string;
   cta: string;
-  ctaVariant: 'primary' | 'secondary' | 'outline';
+  href?: string;
   features: PlanFeature[];
   popular?: boolean;
 }
 
 const plans: PricingPlan[] = [
   {
-    name: '免费试听',
-    price: 0,
+    id: 'free',
+    name: '免费试听与词汇入门',
+    priceDisplay: '$0',
     period: '永久免费',
-    description: '体验平台功能，免费学习入门课程',
-    icon: <Gift className="h-6 w-6" />,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-50',
+    description: '无需账号与信用卡，立即体验真实情景对话、声调拆解与静音自测卡',
+    icon: <Gift className="h-6 w-6" aria-hidden="true" />,
+    color: 'text-gray-700',
+    bgColor: 'bg-gray-100',
     borderColor: 'border-gray-200',
-    cta: '开始免费学习',
-    ctaVariant: 'outline',
+    cta: '立即体验免费试听课',
     features: [
-      { text: '每门课程前3节免费', included: true },
-      { text: '基础拼音练习', included: true },
-      { text: 'HSK词汇卡（前50词）', included: true },
-      { text: '学习进度追踪', included: true },
-      { text: '社区问答', included: true },
-      { text: '完整课程访问', included: false },
-      { text: '1v1辅导', included: false },
-      { text: '课程证书', included: false },
+      { text: '每门已发布课程前 3 节互动试听', included: true },
+      { text: '情景对话 + 拼音开关 + 声调拆解表', included: true },
+      { text: '离线可用的静音自测学习卡', included: true },
+      { text: '本地选课单与收藏夹（自动持久保存）', included: true },
+      { text: '导出课程咨询清单 (.md)', included: true },
+      { text: '完整商务中文实战教练课程', included: false },
+      { text: '企业团队简报与 1v1 定制辅导', included: false },
     ],
   },
   {
-    name: '月度会员',
-    price: 99,
-    period: '/月',
-    description: '无限学习所有课程，按月订阅灵活取消',
-    icon: <Zap className="h-6 w-6" />,
+    id: 'business',
+    name: '商务中文实战方案',
+    priceDisplay: '$119',
+    period: 'zturnsgo.com 正式方案',
+    description: '面向跨境职场与高阶学习者：商务场景实战演练 + HSK 数字学习包',
+    icon: <Zap className="h-6 w-6" aria-hidden="true" />,
     color: 'text-teal-600',
     bgColor: 'bg-teal-50',
     borderColor: 'border-teal-300',
-    cta: '立即订阅',
-    ctaVariant: 'secondary',
+    cta: '前往 zturnsgo.com 查看 $119 方案',
+    href: 'https://zturnsgo.com/pricing?utm_source=chinese-learning&utm_medium=pricing-business',
+    popular: true,
     features: [
-      { text: '所有课程无限学习', included: true },
-      { text: 'HSK全套备考资料', included: true },
-      { text: '学习进度追踪', included: true },
-      { text: '社区问答优先回复', included: true },
-      { text: '每月2次小组辅导', included: true },
-      { text: '课程完成证书', included: true },
-      { text: '1v1私人辅导', included: false },
-      { text: '定制化学习计划', included: false },
+      { text: '完整商务会议、报价谈判与邮件表达体系', included: true },
+      { text: 'HSK 1–6 系统词汇与语法实战包', included: true },
+      { text: '高频职场误区纠偏与声调进阶训练', included: true },
+      { text: '结构化学习路径与阶段自测标准', included: true },
+      { text: '支持离线 PDF / 文字卡片复盘', included: true },
+      { text: 'zturnsgo.com 官方合规结账与售后支持', included: true },
+      { text: '企业专场简报（见企业方案）', included: false },
     ],
   },
   {
-    name: '年度会员',
-    price: 799,
-    originalPrice: 1188,
-    period: '/年',
-    description: '全年无限学习 + 专属1v1辅导，立省¥389',
-    icon: <Crown className="h-6 w-6" />,
+    id: 'corporate',
+    name: '企业简报与定制辅导',
+    priceDisplay: '$490',
+    period: '企业/高管专场',
+    description: '专为跨国团队、高管与 1v1 教练需求打造的定制中文沟通与文化简报',
+    icon: <Crown className="h-6 w-6" aria-hidden="true" />,
     color: 'text-amber-600',
     bgColor: 'bg-amber-50',
     borderColor: 'border-amber-300',
-    cta: '开通年度会员',
-    ctaVariant: 'primary',
-    popular: true,
+    cta: '前往 zturnsgo.com 预约 $490 简报',
+    href: 'https://zturnsgo.com/for-business?utm_source=chinese-learning&utm_medium=pricing-corporate',
     features: [
-      { text: '所有课程无限学习', included: true },
-      { text: 'HSK全套备考资料', included: true },
-      { text: '学习进度追踪 + 报告', included: true },
-      { text: '社区VIP优先回复', included: true },
-      { text: '每月4次1v1辅导', included: true },
-      { text: '课程完成证书', included: true },
-      { text: '定制化学习计划', included: true },
-      { text: '优先参与新课内测', included: true },
+      { text: '企业专属中文沟通与商务礼仪简报（Corporate Briefing）', included: true },
+      { text: '1v1 教练与团队定制需求对接通道', included: true },
+      { text: '结合真实业务场景（路演/谈判/客户拜访）定制语料', included: true },
+      { text: '团队分级评估与阶段里程碑方案', included: true },
+      { text: '附赠全员数字复习手册与术语表', included: true },
+      { text: '支持团队采购清单与对公咨询对接', included: true },
+      { text: '100% 通过 zturnsgo.com 官方流程交付', included: true },
     ],
   },
 ];
 
 const faqs = [
   {
-    q: '免费试听课真的完全免费吗？',
-    a: '是的！每门课程的前3节课完全免费，无需任何付费。我们希望通过试听让你了解课程质量后再决定是否付费。',
+    q: '免费试听需要注册或绑定信用卡吗？',
+    a: '不需要。本平台所有已发布课程的前 3 节图文试听、声调拆解与静音自测卡完全免费开放，离线也能复习。',
   },
   {
-    q: '月度会员可以随时取消吗？',
-    a: '可以。月度会员支持随时取消，取消后当前计费周期内仍可正常使用所有功能。不会产生任何额外费用。',
+    q: '如何报名 $119 商务中文实战方案或 $490 企业简报？',
+    a: '点击对应方案的官方入口按钮即可前往 zturnsgo.com 完成正式了解与报名。所有正式付款、开票与课程交付均在 zturnsgo.com 官方站点完成，本站不收集任何支付信息。',
   },
   {
-    q: '年度会员比月度会员划算多少？',
-    a: '年度会员¥799/年，折合每月仅¥66.6，比月度会员¥99/月节省约33%。如果计划长期学习，年度会员是最佳选择。',
+    q: '如果需要 1v1 真人教练或团队定制培训，怎么联系？',
+    a: '请直接通过 zturnsgo.com/for-business 提交团队或 1v1 教练咨询；你也可以先在本站挑选课程并导出「课程咨询清单 (.md)」，帮助教练快速了解你的目标水平。',
   },
   {
-    q: '支持哪些支付方式？',
-    a: '我们支持微信支付、支付宝、信用卡（Visa/Mastercard）和银联卡。所有支付信息都经过加密处理。',
+    q: '本站的选课单和收藏会丢失吗？',
+    a: '不会。你的选课单与收藏记录会自动保存在本地浏览器存储中，不上传个人隐私；即使刷新或离线仍可查看。',
   },
 ];
 
 export const Pricing: React.FC = () => {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const [briefNotice, setBriefNotice] = useState<string | null>(null);
+  const { cart, savedCourseIds } = useStore();
+
+  const handleExportPlanBrief = () => {
+    const brief = buildCourseInquiryBrief(cart, savedCourseIds);
+    try {
+      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        const blob = new Blob([brief], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'zturnsgo-chinese-study-brief.md';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setBriefNotice('已导出课程咨询清单（zturnsgo-chinese-study-brief.md），可直接带去 zturnsgo.com 沟通。');
+        return;
+      }
+    } catch {
+      // fallback below
+    }
+    setBriefNotice('当前环境限制自动下载，你可以直接前往 zturnsgo.com/for-business 提交需求。');
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero */}
       <section className="bg-gradient-to-r from-teal-600 to-blue-700 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p className="text-sm font-semibold uppercase tracking-wider text-teal-200 mb-3">
+            zturnsgo.com 中文学习生态方案
+          </p>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            选择适合你的学习计划
+            选择适合你的中文进阶计划
           </h1>
           <p className="text-xl text-teal-100 max-w-2xl mx-auto">
-            从免费试听到年度会员，灵活选择，随时升级
+            先免费试听体验教学风格，再按需升级至 $119 商务中文实战方案或 $490 企业团队简报
           </p>
         </div>
       </section>
@@ -138,43 +177,37 @@ export const Pricing: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {plans.map((plan) => (
               <Card
-                key={plan.name}
-                className={`relative ${plan.borderColor} ${
-                  plan.popular ? 'ring-2 ring-amber-400 shadow-xl scale-105' : 'shadow-md'
+                key={plan.id}
+                className={`relative flex flex-col ${plan.borderColor} ${
+                  plan.popular ? 'ring-2 ring-teal-400 shadow-xl' : 'shadow-md'
                 }`}
               >
                 {plan.popular && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="bg-amber-500 text-white text-sm font-semibold px-4 py-1 rounded-full flex items-center gap-1">
-                      <Star className="h-4 w-4" />
+                    <span className="bg-teal-600 text-white text-sm font-semibold px-4 py-1 rounded-full flex items-center gap-1 whitespace-nowrap">
+                      <Star className="h-4 w-4" aria-hidden="true" />
                       最受欢迎
                     </span>
                   </div>
                 )}
-                <CardContent className="p-8">
-                  <div className={`inline-flex p-3 rounded-lg ${plan.bgColor} ${plan.color} mb-4`}>
+                <CardContent className="p-8 flex-1 flex flex-col">
+                  <div className={`inline-flex self-start p-3 rounded-lg ${plan.bgColor} ${plan.color} mb-4`}>
                     {plan.icon}
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
-                  <p className="text-gray-600 mb-6">{plan.description}</p>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h2>
+                  <p className="text-gray-600 mb-6 text-sm leading-relaxed">{plan.description}</p>
                   <div className="mb-6">
-                    <span className="text-4xl font-bold text-gray-900">
-                      ¥{plan.price}
-                    </span>
-                    <span className="text-gray-500 ml-1">{plan.period}</span>
-                    {plan.originalPrice && (
-                      <span className="text-gray-400 line-through ml-2">
-                        ¥{plan.originalPrice}
-                      </span>
-                    )}
+                    <span className="text-4xl font-bold text-gray-900">{plan.priceDisplay}</span>
+                    <span className="text-gray-500 ml-2 text-sm">{plan.period}</span>
                   </div>
-                  <ul className="space-y-3 mb-8">
+                  <ul className="space-y-3 mb-8 flex-1">
                     {plan.features.map((f, i) => (
-                      <li key={i} className="flex items-start gap-2">
+                      <li key={i} className="flex items-start gap-2 text-sm">
                         <Check
                           className={`h-5 w-5 flex-shrink-0 mt-0.5 ${
-                            f.included ? 'text-green-500' : 'text-gray-300'
+                            f.included ? 'text-green-600' : 'text-gray-300'
                           }`}
+                          aria-hidden="true"
                         />
                         <span className={f.included ? 'text-gray-700' : 'text-gray-400'}>
                           {f.text}
@@ -182,13 +215,54 @@ export const Pricing: React.FC = () => {
                       </li>
                     ))}
                   </ul>
-                  <Button variant={plan.ctaVariant} className="w-full">
-                    {plan.cta}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+
+                  {plan.href ? (
+                    <a
+                      href={plan.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full inline-flex items-center justify-center rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
+                        plan.popular
+                          ? 'bg-teal-600 text-white hover:bg-teal-700'
+                          : 'bg-gray-900 text-white hover:bg-gray-800'
+                      }`}
+                    >
+                      {plan.cta}
+                      <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full py-3"
+                      onClick={() => setSampleOpen(true)}
+                    >
+                      <PlayCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+                      {plan.cta}
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}
+          </div>
+
+          {/* Export Inquiry Brief Helper */}
+          <div className="mt-10 bg-white border border-gray-200 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">需要向团队汇报或提前整理选课需求？</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                一键导出无隐私风险的课程咨询清单（当前已选 {cart.length} 门 · 已收藏 {savedCourseIds.length} 门），方便在 zturnsgo.com 快速对接。
+              </p>
+              {briefNotice && (
+                <p role="status" aria-live="polite" className="text-xs text-teal-700 mt-2 font-medium">
+                  {briefNotice}
+                </p>
+              )}
+            </div>
+            <Button type="button" variant="outline" onClick={handleExportPlanBrief} className="shrink-0">
+              <Download className="h-4 w-4 mr-2" aria-hidden="true" />
+              导出咨询清单 (.md)
+            </Button>
           </div>
         </div>
       </section>
@@ -197,28 +271,25 @@ export const Pricing: React.FC = () => {
       <section className="py-16 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
-            功能对比表
+            方案能力对比
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b-2 border-gray-200">
-                  <th className="py-4 px-6 text-gray-600 font-semibold">功能</th>
-                  <th className="py-4 px-6 text-center text-gray-600 font-semibold">免费</th>
-                  <th className="py-4 px-6 text-center text-teal-600 font-semibold">月度¥99</th>
-                  <th className="py-4 px-6 text-center text-amber-600 font-semibold">年度¥799</th>
+                  <th className="py-4 px-6 text-gray-600 font-semibold">学习权益</th>
+                  <th className="py-4 px-6 text-center text-gray-600 font-semibold">免费试听 ($0)</th>
+                  <th className="py-4 px-6 text-center text-teal-600 font-semibold">商务中文 ($119)</th>
+                  <th className="py-4 px-6 text-center text-amber-600 font-semibold">企业简报 ($490)</th>
                 </tr>
               </thead>
               <tbody>
                 {[
-                  ['免费课程', '前3节', '全部', '全部'],
-                  ['HSK备考资料', '前50词', '全套', '全套'],
-                  ['学习报告', '基础', '详细', '详细+定制'],
-                  ['社区支持', '普通', '优先', 'VIP'],
-                  ['1v1辅导', '无', '2次/月', '4次/月'],
-                  ['课程证书', '无', '有', '有'],
-                  ['学习计划', '无', '模板', '定制'],
-                  ['新课内测', '无', '无', '优先'],
+                  ['互动图文试听与声调拆解', '每课前 3 节', '全部解锁', '全部解锁 + 定制语料'],
+                  ['静音离线学习卡', '包含', '包含全套', '包含团队词表'],
+                  ['商务会议/谈判/邮件实战', '精选试听', '完整体系', '按业务场景定制'],
+                  ['1v1 教练 / 团队简报', '—', '升级可选', '专属对接'],
+                  ['官方合规交付渠道', '本站直接体验', 'zturnsgo.com/pricing', 'zturnsgo.com/for-business'],
                 ].map((row, i) => (
                   <tr key={i} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-3 px-6 font-medium text-gray-900">{row[0]}</td>
@@ -246,14 +317,18 @@ export const Pricing: React.FC = () => {
                 className="bg-white rounded-lg border border-gray-200 overflow-hidden"
               >
                 <button
+                  type="button"
+                  aria-expanded={openFaq === i}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full text-left px-6 py-4 flex justify-between items-center hover:bg-gray-50"
                 >
                   <span className="font-medium text-gray-900">{faq.q}</span>
-                  <span className="text-gray-400">{openFaq === i ? '−' : '+'}</span>
+                  <span className="text-gray-400" aria-hidden="true">
+                    {openFaq === i ? '−' : '+'}
+                  </span>
                 </button>
                 {openFaq === i && (
-                  <div className="px-6 pb-4 text-gray-600">{faq.a}</div>
+                  <div className="px-6 pb-4 text-gray-600 text-sm leading-relaxed">{faq.a}</div>
                 )}
               </div>
             ))}
@@ -265,19 +340,41 @@ export const Pricing: React.FC = () => {
       <section className="py-16 bg-gradient-to-r from-teal-600 to-blue-700">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
-            还在犹豫？先免费试听吧
+            先试听一节真实商务中文对话
           </h2>
           <p className="text-xl text-teal-100 mb-8">
-            无需注册，无需信用卡，直接开始学习
+            无需注册，无需信用卡，马上体验对话与声调拆解
           </p>
-          <Link to="/courses">
-            <Button variant="primary" className="bg-white text-teal-700 hover:bg-gray-100">
-              浏览免费课程
-              <ArrowRight className="ml-2 h-4 w-4" />
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button
+              type="button"
+              variant="primary"
+              className="bg-white text-teal-700 hover:bg-gray-100"
+              onClick={() => setSampleOpen(true)}
+            >
+              打开互动试听课
+              <PlayCircle className="ml-2 h-4 w-4" aria-hidden="true" />
             </Button>
-          </Link>
+            <Link to="/courses">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-white text-white bg-transparent hover:bg-white/10"
+              >
+                浏览全部课程
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
+
+      <SampleLessonModal
+        isOpen={sampleOpen}
+        onClose={() => setSampleOpen(false)}
+        lesson={getSampleLesson('2', 1)}
+        courseTitle="商务中文实战课程"
+      />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Star, Clock, Users, BookOpen, ArrowRight, Gift } from 'lucide-react';
+import { Star, Clock, Users, BookOpen, ArrowRight, Gift, ExternalLink } from 'lucide-react';
 import { Carousel } from '@/components/Carousel';
 import banner1 from '@/assets/covers/banner-1.svg';
 import banner2 from '@/assets/covers/banner-2.svg';
@@ -13,7 +13,6 @@ import { useStore, mockCourses } from '@/store/useStore';
 
 /**
  * 首页组件
- * @returns 首页组件
  */
 export const Home: React.FC = () => {
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
@@ -41,7 +40,7 @@ export const Home: React.FC = () => {
       subtitle: '从拼音开始，轻松掌握中文基础',
       image: banner1,
       buttonText: '立即学习',
-      buttonLink: '/courses/1'
+      buttonLink: '/courses/1',
     },
     {
       id: '2',
@@ -49,7 +48,7 @@ export const Home: React.FC = () => {
       subtitle: '专业老师指导，高效备考HSK',
       image: banner2,
       buttonText: '了解详情',
-      buttonLink: '/courses/3'
+      buttonLink: '/courses/3',
     },
     {
       id: '3',
@@ -57,21 +56,21 @@ export const Home: React.FC = () => {
       subtitle: '提升职场中文沟通能力',
       image: banner3,
       buttonText: '查看课程',
-      buttonLink: '/courses/2'
-    }
+      buttonLink: '/courses/2',
+    },
   ];
 
   // 获取推荐课程
-  const featuredCourses = courses.filter(course => course.featured).slice(0, 3);
-  const popularCourses = courses.filter(course => course.popular).slice(0, 4);
-  const newCourses = courses.filter(course => course.isNew).slice(0, 4);
+  const featuredCourses = courses.filter((course) => course.featured).slice(0, 3);
+  const popularCourses = courses.filter((course) => course.popular).slice(0, 4);
+  const newCourses = courses.filter((course) => course.isNew).slice(0, 4);
 
   // 学习统计数据
   const stats = [
     { icon: Users, label: '学员总数', value: '50,000+' },
     { icon: BookOpen, label: '课程数量', value: '200+' },
     { icon: Star, label: '平均评分', value: '4.8' },
-    { icon: Clock, label: '学习时长', value: '100万+小时' }
+    { icon: Clock, label: '学习时长', value: '100万+小时' },
   ];
 
   // 课程分类
@@ -81,29 +80,29 @@ export const Home: React.FC = () => {
       description: '从零开始学中文',
       icon: '🌱',
       courseCount: 25,
-      link: '/categories/beginner'
+      link: '/categories/beginner',
     },
     {
       name: 'HSK考试',
       description: '专业考试辅导',
       icon: '📝',
       courseCount: 18,
-      link: '/categories/hsk'
+      link: '/categories/hsk',
     },
     {
       name: '商务中文',
       description: '职场必备技能',
       icon: '💼',
       courseCount: 12,
-      link: '/categories/business'
+      link: '/categories/business',
     },
     {
       name: '日常对话',
       description: '生活实用口语',
       icon: '💬',
       courseCount: 30,
-      link: '/categories/conversation'
-    }
+      link: '/categories/conversation',
+    },
   ];
 
   return (
@@ -131,7 +130,7 @@ export const Home: React.FC = () => {
                 <div key={index} className="text-center">
                   <div className="flex justify-center mb-4">
                     <div className="p-3 bg-teal-100 rounded-full">
-                      <IconComponent className="h-6 w-6 text-teal-600" />
+                      <IconComponent className="h-6 w-6 text-teal-600" aria-hidden="true" />
                     </div>
                   </div>
                   <div className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
@@ -149,19 +148,17 @@ export const Home: React.FC = () => {
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              热门分类
-            </h2>
-            <p className="text-lg text-gray-600">
-              选择适合你的学习路径
-            </p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">热门分类</h2>
+            <p className="text-lg text-gray-600">选择适合你的学习路径</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {categories.map((category, index) => (
               <Link key={index} to={category.link}>
                 <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer group">
                   <CardContent className="p-6 text-center">
-                    <div className="text-4xl mb-4">{category.icon}</div>
+                    <div className="text-4xl mb-4" aria-hidden="true">
+                      {category.icon}
+                    </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-teal-600 transition-colors">
                       {category.name}
                     </h3>
@@ -183,17 +180,13 @@ export const Home: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center mb-12">
               <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  精选课程
-                </h2>
-                <p className="text-lg text-gray-600">
-                  编辑精心挑选的优质课程
-                </p>
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">精选课程</h2>
+                <p className="text-lg text-gray-600">编辑精心挑选的优质课程</p>
               </div>
               <Link to="/courses">
                 <Button variant="outline">
                   查看全部
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Button>
               </Link>
             </div>
@@ -212,17 +205,13 @@ export const Home: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center mb-12">
               <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  热门课程
-                </h2>
-                <p className="text-lg text-gray-600">
-                  最受学员欢迎的课程
-                </p>
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">热门课程</h2>
+                <p className="text-lg text-gray-600">最受学员欢迎的课程</p>
               </div>
               <Link to="/courses?sort=popular">
                 <Button variant="outline">
                   查看更多
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Button>
               </Link>
             </div>
@@ -241,17 +230,13 @@ export const Home: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center mb-12">
               <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  最新课程
-                </h2>
-                <p className="text-lg text-gray-600">
-                  刚刚上线的新鲜内容
-                </p>
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">最新课程</h2>
+                <p className="text-lg text-gray-600">刚刚上线的新鲜内容</p>
               </div>
               <Link to="/courses?sort=newest">
                 <Button variant="outline">
                   查看更多
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Button>
               </Link>
             </div>
@@ -264,22 +249,33 @@ export const Home: React.FC = () => {
         </section>
       )}
 
-      {/* 敬请期待区域 */}
-      <section className="py-16 bg-gradient-to-r from-teal-500 to-blue-600">
+      {/* 官方商业生态转化区域 */}
+      <section className="py-16 bg-gradient-to-r from-teal-600 to-blue-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="text-white">
+          <div className="text-white max-w-3xl mx-auto">
             <h2 className="text-3xl font-bold mb-4">
-              更多精彩内容
+              准备好把中文真正用到工作与生活了吗？
             </h2>
-            <p className="text-xl mb-8 opacity-90">
-              我们正在准备更多优质的中文学习资源
+            <p className="text-lg mb-8 opacity-90">
+              先在本站免费体验情景对话与声调拆解，再通过 zturnsgo.com 升级 $119 商务中文实战方案或 $490 企业简报。
             </p>
-            <div className="inline-flex items-center justify-center p-8 bg-white bg-opacity-10 rounded-lg backdrop-blur-sm">
-              <Gift className="h-12 w-12 text-white mb-4" />
-              <div className="ml-4">
-                <div className="text-2xl font-bold">敬请期待</div>
-                <div className="text-lg opacity-90">Coming Soon</div>
-              </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <a
+                href="https://zturnsgo.com/pricing?utm_source=chinese-learning&utm_medium=home-banner"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-lg bg-white text-teal-800 hover:bg-gray-100 px-6 py-3 text-base font-semibold transition-colors"
+              >
+                查看 $119 商务中文方案
+                <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+              </a>
+              <Link
+                to="/pricing"
+                className="inline-flex items-center justify-center rounded-lg border border-white/80 text-white hover:bg-white/10 px-6 py-3 text-base font-semibold transition-colors"
+              >
+                对比全部学习方案
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
@@ -295,37 +291,38 @@ export const Home: React.FC = () => {
         <div className="text-center">
           <div className="mb-6">
             <div className="mx-auto w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mb-4">
-              <BookOpen className="h-8 w-8 text-teal-600" />
+              <BookOpen className="h-8 w-8 text-teal-600" aria-hidden="true" />
             </div>
             <p className="text-gray-600 mb-6">
-              感谢您选择中文学堂！我们为您准备了丰富的中文学习资源，
-              从零基础到高级水平，助您轻松掌握中文。
+              感谢您选择中文学堂！无需注册即可立即体验每门已发布课程的免费情景对话试听、声调拆解与静音自测卡。
             </p>
             <div className="bg-teal-50 p-4 rounded-lg mb-6">
               <div className="flex items-center justify-center mb-2">
-                <Gift className="h-5 w-5 text-teal-600 mr-2" />
-                <span className="font-semibold text-teal-800">新用户专享</span>
+                <Gift className="h-5 w-5 text-teal-600 mr-2" aria-hidden="true" />
+                <span className="font-semibold text-teal-800">零门槛立即试听</span>
               </div>
               <p className="text-teal-700 text-sm">
-                注册即可获得首门课程9折优惠！
+                正式商务中文与企业简报可通过 zturnsgo.com 了解并报名。
               </p>
             </div>
           </div>
           <div className="flex space-x-3">
             <Button
+              type="button"
               variant="outline"
               onClick={() => setShowWelcomeModal(false)}
               className="flex-1"
             >
-              稍后再说
+              先随便逛逛
             </Button>
-            <Link to="/register" className="flex-1">
+            <Link to="/pricing" className="flex-1">
               <Button
+                type="button"
                 variant="primary"
                 onClick={() => setShowWelcomeModal(false)}
                 className="w-full"
               >
-                立即注册
+                查看方案与试听
               </Button>
             </Link>
           </div>
